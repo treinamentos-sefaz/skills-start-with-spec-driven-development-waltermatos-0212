@@ -1,4 +1,7 @@
 # Intenção: Previsão para 7 dias
+   
+
+//walter
 
 ## Intenção
 
