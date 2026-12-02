@@ -105,3 +105,16 @@ E2E para detectar regressão do clima atual.
 - A evidência de serviço deve referenciar `CA5.1-CA5.3` explicitamente para
   preservar a rastreabilidade exigida pelo validador SDD.
 - T9-T11 permanecem pendentes até lint, build, testes, E2E e SDD ficarem verdes.
+
+### Feedback do review: garantia de sete entradas
+
+- Lacuna observada: o review verificou que `forecast_days=7` é enviado, mas o
+  resultado da API não é validado antes da apresentação.
+- Impacto: `WeatherCard` depende dos arrays paralelos de `daily`; uma resposta
+  malformada pode produzir uma quantidade diferente de itens ou dados associados
+  a índices incorretos.
+- Decisão: acrescentar uma normalização na fronteira do serviço. A normalização
+  deve produzir exatamente os primeiros sete dias disponíveis e preservar a
+  mesma orientação dos índices entre data, máxima, mínima e código WMO.
+- Estratégia: teste unitário do serviço para a redução a sete entradas e teste
+  do componente/E2E para confirmar que apenas sete itens são apresentados.

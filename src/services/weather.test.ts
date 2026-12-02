@@ -87,9 +87,20 @@ describe("fetchWeather", () => {
   });
 
   it("CA5.1-CA5.3: solicita exatamente sete dias de previsão diária", async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }));
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          current: {},
+          daily: {
+            time: ["1", "2", "3", "4", "5", "6", "7"],
+            temperature_2m_max: [1, 2, 3, 4, 5, 6, 7],
+            temperature_2m_min: [0, 1, 2, 3, 4, 5, 6],
+            weather_code: [0, 1, 2, 3, 4, 5, 6],
+          },
+        }),
+        { status: 200 },
+      ),
+    );
 
     await fetchWeather(location);
 
@@ -97,6 +108,51 @@ describe("fetchWeather", () => {
     expect(url.searchParams.get("forecast_days")).toBe("7");
     expect(url.searchParams.get("daily")).toBe(
       "temperature_2m_max,temperature_2m_min,weather_code",
+    );
+  });
+
+  it("CA5.1: limita a previsão diária retornada a exatamente sete dias", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          current: {},
+          daily: {
+            time: ["1", "2", "3", "4", "5", "6", "7", "8"],
+            temperature_2m_max: [1, 2, 3, 4, 5, 6, 7, 8],
+            temperature_2m_min: [0, 1, 2, 3, 4, 5, 6, 7],
+            weather_code: [0, 1, 2, 3, 4, 5, 6, 7],
+          },
+        }),
+        { status: 200 },
+      ),
+    );
+
+    const weather = await fetchWeather(location);
+
+    expect(weather.daily.time).toHaveLength(7);
+    expect(weather.daily.temperature_2m_max).toHaveLength(7);
+    expect(weather.daily.temperature_2m_min).toHaveLength(7);
+    expect(weather.daily.weather_code).toHaveLength(7);
+  });
+
+  it("CA5.1: rejeita previsão diária com menos de sete dias", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          current: {},
+          daily: {
+            time: ["1", "2"],
+            temperature_2m_max: [1, 2],
+            temperature_2m_min: [0, 1],
+            weather_code: [0, 1],
+          },
+        }),
+        { status: 200 },
+      ),
+    );
+
+    await expect(fetchWeather(location)).rejects.toThrow(
+      /previsão diária incompleta/,
     );
   });
 

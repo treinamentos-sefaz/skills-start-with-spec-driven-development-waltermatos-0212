@@ -25,3 +25,9 @@ de ID único, dependências, superfícies afetadas, critério de feito e CA rast
 | T9 | Contrato e serviço diário | T4, delta F5 do planejamento | `src/types/weather.ts`, `src/services/weather.ts`, `src/services/weather.test.ts` | Teste focado prova parâmetros da Open-Meteo, sete dias e o retorno diário sem regredir `current` | CA5.1, CA5.2, CA5.3 | Concluída |
 | T10 | Apresentação da previsão | T9 | `src/components/WeatherCard.tsx`, `src/components/WeatherCard.test.tsx` | Teste de componente prova sete entradas acessíveis, cada uma com máxima, mínima e condição WMO; F2 permanece verde | CA5.1, CA5.2, CA5.3 | Concluída |
 | T11 | Jornada e validação completa | T10 | `e2e/search.spec.ts`, suíte e build | E2E interceptado prova F5 após busca e seleção; lint, build e todas as suítes ficam verdes | CA5.1, CA5.2, CA5.3 | Concluída |
+
+## Incremento de review: garantia de CA5.1
+
+| ID | Entrega | Depende de | Superfícies afetadas | Critério de feito | Rastreia | Estado |
+|---|---|---|---|---|---|---|
+| T12 | Normalização da previsão diária | T9, feedback do review | `src/services/weather.ts`, `src/services/weather.test.ts`, `src/components/WeatherCard.test.tsx` | Serviço limita os arrays paralelos a sete entradas e componente continua apresentando exatamente sete dias | CA5.1 | Concluída |

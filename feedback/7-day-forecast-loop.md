@@ -36,3 +36,23 @@ Primeiro corrigir apenas a formatação apontada pelo Biome, adicionar o ancoram
 ## Resultado da revalidação
 
 Os quatro comandos foram reexecutados. Lint, build e unitários passaram; o Playwright passou com 5/5 testes. Os critérios CA5.1, CA5.2 e CA5.3 foram validados pelo componente, pelo serviço e pela jornada E2E.
+
+## Feedback do review
+
+- Diagnóstico: `fetchWeather` solicita `forecast_days=7`, mas o contrato da
+  resposta não é protegido contra arrays com quantidade ou índices divergentes.
+  Isso pode permitir que a apresentação renderize menos ou mais entradas do
+  que o contrato de CA5.1 exige exatamente sete dias.
+- Comandos afetados: `pnpm test`, `pnpm test:e2e`,
+  `pnpm validate:sdd full`.
+- Decisão: tratar a lacuna como um incremento incremental. Primeiro atualizar
+  o plano e criar uma task focada em normalizar o conteúdo diário a exatamente
+  sete entradas na fronteira do serviço. Somente depois implementar e testar.
+
+- Feedback da primeira revalidação: o teste de parâmetros devolvia uma resposta
+  vazia `{}` e passou a ser rejeitado pela nova validação diária. Ajustar o
+  fixture desse teste para sete entradas válidas; não remover a validação.
+
+- Feedback adicional: o lote completo ficou vermelho no lint por formatação
+  do novo mock em `src/services/weather.test.ts`. Aplicar o formato do Biome
+  e repetir lint, build, testes, E2E e validações SDD.

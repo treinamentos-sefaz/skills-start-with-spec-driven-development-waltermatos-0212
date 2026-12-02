@@ -3,9 +3,9 @@
 ## Achados
 
 - Nenhum achado bloqueante.
-- Risco residual: o serviço solicita `forecast_days=7`, mas não valida nem limita
-  o conteúdo diário recebido. A apresentação confia em `daily.time` e nos arrays
-  paralelos, conforme o contrato do tipo `DailyForecast`.
+- Lacuna registrada no feedback: o serviço solicita `forecast_days=7`, mas não
+  valida nem limita o conteúdo diário recebido. A lacuna foi encaminhada ao
+  loop de planejamento e incorporada como T12.
 
 ## Matriz de rastreabilidade
 
@@ -20,10 +20,8 @@
 
 ## Resumo
 
-A mudança está pronta para PR. `pnpm lint`, `pnpm build`, `pnpm test` e
-`pnpm test:e2e` passaram; o Vitest confirmou 24 testes e o Playwright confirmou
-5 testes. As validações SDD de feedback e full passaram, com rastreabilidade
-completa de intenção até evidência. O único risco residual é uma resposta diária
-malformada da API externa com menos ou mais entradas que o período solicitado;
-a integração já pede exatamente sete dias e os fixtures determinísticos cobrem
-o contrato observado de sete entradas.
+A lacuna registrada no review foi tratada pela T12. `pnpm lint`, `pnpm build`,
+`pnpm test` e `pnpm test:e2e` serão revalidados, assim como o feedback e a
+rastreabilidade completa. A fronteira do serviço agora rejeita respostas com
+menos de sete dias e limita respostas extras aos primeiros sete; assim, a
+apresentação não pode exceder o contrato observável de sete entradas.
