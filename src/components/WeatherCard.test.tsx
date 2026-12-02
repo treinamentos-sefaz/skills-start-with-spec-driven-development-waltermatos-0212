@@ -80,9 +80,9 @@ describe("WeatherCard", () => {
       );
 
       const [description, emoji] = expectedConditions[index];
-      expect(within(day).getByRole("img", { name: description })).toHaveTextContent(
-        emoji,
-      );
+      expect(
+        within(day).getByRole("img", { name: description }),
+      ).toHaveTextContent(emoji);
       expect(day).toHaveTextContent(description);
     });
   });

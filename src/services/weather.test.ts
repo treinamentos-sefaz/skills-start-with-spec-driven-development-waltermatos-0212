@@ -86,7 +86,7 @@ describe("fetchWeather", () => {
     expect(url.searchParams.get("timezone")).toBe("auto");
   });
 
-  it("CA5.1: solicita exatamente sete dias de previsão diária", async () => {
+  it("CA5.1-CA5.3: solicita exatamente sete dias de previsão diária", async () => {
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response(JSON.stringify({}), { status: 200 }));

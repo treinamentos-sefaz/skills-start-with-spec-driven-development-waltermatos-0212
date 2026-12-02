@@ -81,9 +81,11 @@ export function WeatherCard({ data }: WeatherCardProps) {
                   {forecastDateFormatter.format(new Date(`${date}T00:00:00Z`))}
                 </time>
                 <p>
-                  Máxima: {formatTemperature(daily.temperature_2m_max[index], "C")}
+                  Máxima:{" "}
+                  {formatTemperature(daily.temperature_2m_max[index], "C")}
                   <br />
-                  Mínima: {formatTemperature(daily.temperature_2m_min[index], "C")}
+                  Mínima:{" "}
+                  {formatTemperature(daily.temperature_2m_min[index], "C")}
                 </p>
                 <span
                   className="text-2xl"

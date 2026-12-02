@@ -92,3 +92,16 @@ representam o mesmo dia.
 
 A cobertura de F2 permanece nos testes existentes de serviço, componente e
 E2E para detectar regressão do clima atual.
+
+### Feedback da validação incrementada
+
+- A primeira validação deixou `pnpm lint` vermelho por formatação em
+  `WeatherCard.tsx` e `WeatherCard.test.tsx`; o ajuste será apenas aplicar o
+  formato exigido pelo Biome.
+- `pnpm build` e `pnpm test` passaram; o Vitest confirmou 24 testes.
+- `pnpm test:e2e` não iniciou os casos porque o Chromium não encontrou
+  `libnspr4.so`; a próxima iteração instala as dependências do sistema antes
+  de reexecutar o Playwright.
+- A evidência de serviço deve referenciar `CA5.1-CA5.3` explicitamente para
+  preservar a rastreabilidade exigida pelo validador SDD.
+- T9-T11 permanecem pendentes até lint, build, testes, E2E e SDD ficarem verdes.
