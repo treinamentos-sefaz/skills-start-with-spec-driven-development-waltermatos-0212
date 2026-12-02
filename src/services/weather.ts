@@ -30,6 +30,11 @@ export async function fetchWeather(location: Location): Promise<WeatherData> {
     "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m",
   );
   url.searchParams.set("timezone", "auto");
+  url.searchParams.set(
+    "daily",
+    "temperature_2m_max,temperature_2m_min,weather_code",
+  );
+  url.searchParams.set("forecast_days", "7");
 
   const response = await fetch(url.toString());
   if (!response.ok) {
@@ -37,5 +42,28 @@ export async function fetchWeather(location: Location): Promise<WeatherData> {
   }
 
   const data = await response.json();
-  return { location, current: data.current };
+  const daily = data.daily;
+  const fields = [
+    daily?.time,
+    daily?.temperature_2m_max,
+    daily?.temperature_2m_min,
+    daily?.weather_code,
+  ];
+
+  if (!fields.every(Array.isArray)) {
+    throw new Error("Erro ao buscar clima: previsão diária inválida");
+  }
+
+  if (fields.some((field) => field.length < 7)) {
+    throw new Error("Erro ao buscar clima: previsão diária incompleta");
+  }
+
+  const normalizedDaily = {
+    time: daily.time.slice(0, 7),
+    temperature_2m_max: daily.temperature_2m_max.slice(0, 7),
+    temperature_2m_min: daily.temperature_2m_min.slice(0, 7),
+    weather_code: daily.weather_code.slice(0, 7),
+  };
+
+  return { location, current: data.current, daily: normalizedDaily };
 }

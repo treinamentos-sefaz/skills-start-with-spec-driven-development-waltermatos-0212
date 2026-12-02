@@ -2,7 +2,7 @@
 
 ## Baseline
 
-Este plano implementa a versão 1.0 da spec. Mudanças futuras devem atualizar
+Este plano implementa a versão 1.1 da spec. Mudanças futuras devem atualizar
 este documento por análise de impacto antes de alterar tasks ou código.
 
 ## Arquitetura
@@ -57,3 +57,64 @@ O modelo da baseline não contém dados diários.
 
 Validação vermelha produz feedback para o planning agent. O agente atualiza
 primeiro este plano e coordena os deltas derivados antes de nova implementação.
+
+## Delta F5: previsão diária de 7 dias
+
+### Análise de impacto
+
+| Superfície | Impacto mínimo |
+|---|---|
+| `WeatherData` | Acrescentar `daily` com arrays de data, máxima, mínima e código WMO |
+| Open-Meteo Forecast | Solicitar `daily=temperature_2m_max,temperature_2m_min,weather_code`, `timezone=auto` e `forecast_days=7` |
+| `WeatherCard` | Preservar a região de clima atual e acrescentar uma região acessível com sete entradas diárias |
+| Testes | Usar fixtures com valores distintos e provar serviço, componente e jornada E2E |
+
+Os arrays de `daily` são relacionados pelo mesmo índice: `time[i]`,
+`temperature_2m_max[i]`, `temperature_2m_min[i]` e `weather_code[i]`
+representam o mesmo dia.
+
+### Decisões do delta
+
+| Decisão | Escolha | Alternativa descartada | Motivo |
+|---|---|---|---|
+| Modelo Diário | Estender `WeatherData` com os arrays retornados pela API | Criar uma segunda árvore de estado | Mantém clima atual e previsão na mesma resposta |
+| Período | `forecast_days=7` | Cortar um retorno maior na UI | O contrato é aplicado na fronteira externa |
+| Campos | Solicitar apenas máxima, mínima e `weather_code` | Solicitar todos os campos diários | Evita dados sem requisito |
+| Apresentação | Estender `WeatherCard` | Criar outro fluxo de seleção | Preserva a jornada existente |
+
+### Estratégia de testes do delta
+
+| Critério | Serviço | Componente | E2E |
+|---|---|---|---|
+| CA5.1 | Prova `forecast_days=7` e sete datas retornadas | Prova exatamente sete entradas | Prova sete entradas após busca e seleção |
+| CA5.2 | Prova os arrays `temperature_2m_max` e `temperature_2m_min` | Prova máxima e mínima associadas a cada dia | Prova máxima e mínima na jornada |
+| CA5.3 | Prova o array `weather_code` | Prova descrição e representação WMO por dia | Prova a condição na jornada |
+
+A cobertura de F2 permanece nos testes existentes de serviço, componente e
+E2E para detectar regressão do clima atual.
+
+### Feedback da validação incrementada
+
+- A primeira validação deixou `pnpm lint` vermelho por formatação em
+  `WeatherCard.tsx` e `WeatherCard.test.tsx`; o ajuste será apenas aplicar o
+  formato exigido pelo Biome.
+- `pnpm build` e `pnpm test` passaram; o Vitest confirmou 24 testes.
+- `pnpm test:e2e` não iniciou os casos porque o Chromium não encontrou
+  `libnspr4.so`; a próxima iteração instala as dependências do sistema antes
+  de reexecutar o Playwright.
+- A evidência de serviço deve referenciar `CA5.1-CA5.3` explicitamente para
+  preservar a rastreabilidade exigida pelo validador SDD.
+- T9-T11 permanecem pendentes até lint, build, testes, E2E e SDD ficarem verdes.
+
+### Feedback do review: garantia de sete entradas
+
+- Lacuna observada: o review verificou que `forecast_days=7` é enviado, mas o
+  resultado da API não é validado antes da apresentação.
+- Impacto: `WeatherCard` depende dos arrays paralelos de `daily`; uma resposta
+  malformada pode produzir uma quantidade diferente de itens ou dados associados
+  a índices incorretos.
+- Decisão: acrescentar uma normalização na fronteira do serviço. A normalização
+  deve produzir exatamente os primeiros sete dias disponíveis e preservar a
+  mesma orientação dos índices entre data, máxima, mínima e código WMO.
+- Estratégia: teste unitário do serviço para a redução a sete entradas e teste
+  do componente/E2E para confirmar que apenas sete itens são apresentados.
