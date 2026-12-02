@@ -6,48 +6,98 @@ interface WeatherCardProps {
   data: WeatherData;
 }
 
+const forecastDateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 export function WeatherCard({ data }: WeatherCardProps) {
-  const { location, current } = data;
+  const { location, current, daily } = data;
   const description = getWmoDescription(current.weather_code);
 
   return (
-    <section
-      className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
-      aria-label={`Clima atual para ${location.name}`}
-    >
-      <div className="flex items-start justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">{location.name}</h2>
-          <p className="text-sm text-gray-500">
-            {location.admin1 ? `${location.admin1}, ` : ""}
-            {location.country}
+    <>
+      <section
+        className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
+        aria-label={`Clima atual para ${location.name}`}
+      >
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-800">
+              {location.name}
+            </h2>
+            <p className="text-sm text-gray-500">
+              {location.admin1 ? `${location.admin1}, ` : ""}
+              {location.country}
+            </p>
+          </div>
+          <span className="text-5xl" role="img" aria-label={description}>
+            {getWmoEmoji(current.weather_code)}
+          </span>
+        </div>
+
+        <div className="mt-4">
+          <p className="text-6xl font-light text-gray-800">
+            {formatTemperature(current.temperature_2m, "C")}
+          </p>
+          <p className="mt-1 text-gray-500">
+            Sensação: {formatTemperature(current.apparent_temperature, "C")}
+          </p>
+          <p className="mt-1 text-gray-600">{description}</p>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-4 text-sm text-gray-600">
+          <p>
+            <span className="font-medium">Vento:</span>{" "}
+            {Math.round(current.wind_speed_10m)} km/h
+          </p>
+          <p>
+            <span className="font-medium">Umidade:</span>{" "}
+            {current.relative_humidity_2m}%
           </p>
         </div>
-        <span className="text-5xl" role="img" aria-label={description}>
-          {getWmoEmoji(current.weather_code)}
-        </span>
-      </div>
+      </section>
 
-      <div className="mt-4">
-        <p className="text-6xl font-light text-gray-800">
-          {formatTemperature(current.temperature_2m, "C")}
-        </p>
-        <p className="mt-1 text-gray-500">
-          Sensação: {formatTemperature(current.apparent_temperature, "C")}
-        </p>
-        <p className="mt-1 text-gray-600">{description}</p>
-      </div>
+      <section
+        className="mt-6 w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
+        aria-label={`Previsão de 7 dias para ${location.name}`}
+      >
+        <h2 className="mb-4 text-xl font-bold text-gray-800">
+          Previsão de 7 dias
+        </h2>
+        <ul className="space-y-3">
+          {daily.time.map((date, index) => {
+            const weatherCode = daily.weather_code[index];
+            const forecastDescription = getWmoDescription(weatherCode);
 
-      <div className="mt-4 grid grid-cols-2 gap-4 text-sm text-gray-600">
-        <p>
-          <span className="font-medium">Vento:</span>{" "}
-          {Math.round(current.wind_speed_10m)} km/h
-        </p>
-        <p>
-          <span className="font-medium">Umidade:</span>{" "}
-          {current.relative_humidity_2m}%
-        </p>
-      </div>
-    </section>
+            return (
+              <li
+                key={date}
+                className="flex items-center justify-between gap-3 border-b pb-3 last:border-b-0"
+              >
+                <time dateTime={date}>
+                  {forecastDateFormatter.format(new Date(`${date}T00:00:00Z`))}
+                </time>
+                <p>
+                  Máxima: {formatTemperature(daily.temperature_2m_max[index], "C")}
+                  <br />
+                  Mínima: {formatTemperature(daily.temperature_2m_min[index], "C")}
+                </p>
+                <span
+                  className="text-2xl"
+                  role="img"
+                  aria-label={forecastDescription}
+                >
+                  {getWmoEmoji(weatherCode)}
+                </span>
+                <span>{forecastDescription}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
   );
 }
